@@ -12,15 +12,12 @@ services:
     restart: unless-stopped
     healthcheck:
       test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://studio:3000/api/profile').then((r) => {if (r.status
-            !== 200) throw new Error(r.status)})"
-        ]
+        - CMD
+        - node
+        - -e
+        - "fetch('http://studio:3000/api/platform/profile').then(r => process.exit(r.ok ? 0 : 1))"
       timeout: 10s
-      interval: 5s
+      interval: 30s
       retries: 3
     depends_on:
       db:

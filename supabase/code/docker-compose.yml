@@ -46,6 +46,8 @@ services:
 
   kong:
     image: kong:3.9.1
+    healthcheck:
+      disable: true
     restart: unless-stopped
     # https://unix.stackexchange.com/a/294837
     entrypoint: bash -c 'eval "echo \"$$(cat ~/temp.yml)\"" > /tmp/kong.yml && chmod 644 /tmp/kong.yml && /docker-entrypoint.sh kong docker-start'
@@ -77,18 +79,7 @@ services:
         # Disable this if you are using an external Postgres database
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--no-verbose",
-          "--tries=1",
-          "--spider",
-          "http://localhost:9999/health"
-        ]
-      timeout: 5s
-      interval: 5s
-      retries: 3
+      disable: true
     restart: unless-stopped
     environment:
       GOTRUE_API_HOST: 0.0.0.0
@@ -188,21 +179,7 @@ services:
         # Disable this if you are using an external Postgres database
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "-sSfL",
-          "--head",
-          "-o",
-          "/dev/null",
-          "-H",
-          "Authorization: Bearer ${ANON_KEY}",
-          "http://localhost:4000/api/tenants/realtime-dev/health"
-        ]
-      timeout: 5s
-      interval: 5s
-      retries: 3
+      disable: true
     restart: unless-stopped
     environment:
       PORT: 4000
@@ -234,18 +211,7 @@ services:
 #      imgproxy:
 #        condition: service_started
     healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--no-verbose",
-          "--tries=1",
-          "--spider",
-          "http://storage:5000/status"
-        ]
-      timeout: 5s
-      interval: 5s
-      retries: 3
+      disable: true
     restart: unless-stopped
     environment:
       ANON_KEY: ${ANON_KEY}
@@ -282,6 +248,8 @@ services:
 
   meta:
     image: supabase/postgres-meta:v0.96.6
+    healthcheck:
+      disable: true
     depends_on:
       db:
         # Disable this if you are using an external Postgres database
@@ -364,10 +332,7 @@ services:
   supavisor:
     image: supabase/supavisor:2.9.5
     healthcheck:
-      test: curl -sSfL --head -o /dev/null "http://127.0.0.1:4000/api/health"
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      disable: true
     depends_on:
       db:
         condition: service_healthy
